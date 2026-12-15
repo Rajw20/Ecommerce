@@ -1,20 +1,52 @@
+
 import os
 import oracledb
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+# Locate .env in the main Ecommerce folder
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
+
+load_dotenv(ENV_FILE)
+
+# Read Oracle credentials
+ORACLE_USER = os.getenv("ORACLE_USER")
+ORACLE_PASSWORD = os.getenv("ORACLE_PASSWORD")
+ORACLE_DSN = os.getenv("ORACLE_DSN")
 
 
 def get_connection():
-    """Open an Oracle connection using settings from the .env file."""
-    user = os.getenv("ORACLE_USER")
-    password = os.getenv("ORACLE_PASSWORD")
-    dsn = os.getenv("ORACLE_DSN", "localhost:1521/XEPDB1")
 
-    if not user or not password:
-        raise RuntimeError(
-            "Set ORACLE_USER and ORACLE_PASSWORD in your .env file. "
-            "Copy .env.example to .env first."
-        )
+    # Check credentials before connecting
+    if not ORACLE_USER:
+        raise ValueError("ORACLE_USER is missing from .env")
 
-    return oracledb.connect(user=user, password=password, dsn=dsn)
+    if not ORACLE_PASSWORD:
+        raise ValueError("ORACLE_PASSWORD is missing from .env")
+
+    if not ORACLE_DSN:
+        raise ValueError("ORACLE_DSN is missing from .env")
+
+    connection = oracledb.connect(
+        user=ORACLE_USER,
+        password=ORACLE_PASSWORD,
+        dsn=ORACLE_DSN
+    )
+
+    return connection
+
+
+if __name__ == "__main__":
+
+    try:
+        con = get_connection()
+
+        print("Oracle Connected Successfully!")
+        print("Connected User:", ORACLE_USER)
+        print("Oracle Version:", con.version)
+
+        con.close()
+
+    except Exception as e:
+        print("Connection Failed:", e)

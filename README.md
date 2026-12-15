@@ -78,3 +78,6 @@ Ecommerce_Project/
 - Keep `.env` private; never commit credentials.
 - The API currently has no authentication. Do not expose it publicly or use it for real customer data until authentication, authorization, validation, logging and security review are added.
 - Oracle's Thin mode is used by default; a separate Oracle Client installation is generally not needed.
+
+## NEXORA customer storefront (added)
+See `README_NEXORA.md` for setup instructions for the separate NEXORA customer app. It runs on API port 8001 and does not replace the original product admin API or Tkinter screen.
