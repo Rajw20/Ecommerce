@@ -3,6 +3,9 @@ from __future__ import annotations
 import hashlib, hmac, secrets
 from typing import Optional
 from fastapi import FastAPI, HTTPException, Header, Depends
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from database.connection import get_connection
 
@@ -52,8 +55,9 @@ def _fetch_products(cursor):
     cursor.execute("SELECT product_id, product_name, category, price, stock, description FROM products ORDER BY product_id")
     return [dict(product_id=r[0], product_name=r[1], category=r[2] or "General", price=float(r[3]), stock=int(r[4] or 0), description=r[5] or "") for r in cursor.fetchall()]
 
-@app.get("/")
-def home(): return {"app":"NEXORA Store API", "docs":"/docs"}
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(Path(__file__).resolve().parent.parent / "frontend" / "web" / "index.html")
 @app.get("/health")
 def health(): return {"status":"ok"}
 @app.post("/auth/register", status_code=201)
@@ -173,3 +177,7 @@ def orders(cid:int=Depends(_customer_id)):
         return result
     except Exception as exc: raise HTTPException(503,f"Could not load orders: {exc}")
     finally: con.close()
+
+# Serve the responsive NEXORA storefront assets from the same origin as the API.
+_WEB_ASSETS = Path(__file__).resolve().parent.parent / "frontend" / "web" / "assets"
+app.mount("/assets", StaticFiles(directory=str(_WEB_ASSETS)), name="web-assets")
